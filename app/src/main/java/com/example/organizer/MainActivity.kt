@@ -3,45 +3,84 @@ package com.example.organizer
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.organizer.ui.theme.OrganizerTheme
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.organizer.ui.pantallas.HomeworkScreen
+import com.example.organizer.ui.pantallas.CalendarScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+
         setContent {
-            OrganizerTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
-            }
+            OrganizerApp()
         }
     }
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+fun OrganizerApp() {
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    OrganizerTheme {
-        Greeting("Android")
+    val navController = rememberNavController()
+
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+
+                NavigationBarItem(
+                    selected = currentRoute == "inicio",
+                    onClick = {
+                        navController.navigate("inicio") {
+                            popUpTo("inicio") {
+                                inclusive = false
+                            }
+                            launchSingleTop = true
+                        }
+                    },
+                    icon = { Text("⌂") },
+                    label = { Text("Inicio") }
+                )
+
+                NavigationBarItem(
+                    selected = currentRoute == "calendario",
+                    onClick = {
+                        navController.navigate("calendario") {
+                            launchSingleTop = true
+                        }
+                    },
+                    icon = { Text("▦") },
+                    label = { Text("Calendario") }
+                )
+            }
+        }
+    ) { padding ->
+
+        NavHost(
+            navController = navController,
+            startDestination = "inicio",
+            modifier = Modifier.padding(padding)
+        ) {
+
+            composable("inicio") {
+                HomeworkScreen()
+            }
+
+            composable("calendario") {
+                CalendarScreen()
+            }
+        }
     }
 }

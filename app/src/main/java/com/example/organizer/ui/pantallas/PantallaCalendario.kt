@@ -1,0 +1,214 @@
+
+package com.example.organizer.ui.pantallas
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.util.Calendar
+
+@Composable
+fun CalendarScreen() {
+
+    val nombresMeses = listOf(
+        "Enero", "Febrero", "Marzo", "Abril",
+        "Mayo", "Junio", "Julio", "Agosto",
+        "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    )
+
+    val calendario = Calendar.getInstance()
+
+    var mes by remember {
+        mutableStateOf(calendario.get(Calendar.MONTH))
+    }
+
+    var anio by remember {
+        mutableStateOf(calendario.get(Calendar.YEAR))
+    }
+
+    var diaSeleccionado by remember {
+        mutableStateOf(calendario.get(Calendar.DAY_OF_MONTH))
+    }
+
+    val primerDia = Calendar.getInstance().apply {
+        set(anio, mes, 1)
+    }
+
+    // Ajustamos el calendario para comenzar en lunes.
+    val desplazamiento =
+        (primerDia.get(Calendar.DAY_OF_WEEK) + 5) % 7
+
+    val totalDias = primerDia.getActualMaximum(
+        Calendar.DAY_OF_MONTH
+    )
+
+    val celdas = List(desplazamiento) { 0 } +
+            (1..totalDias).toList()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+
+        Text(
+            text = "Calendario",
+            fontSize = 28.sp,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+
+            TextButton(
+                onClick = {
+                    if (mes == 0) {
+                        mes = 11
+                        anio--
+                    } else {
+                        mes--
+                    }
+
+                    diaSeleccionado = 1
+                }
+            ) {
+                Text("Anterior")
+            }
+
+            Text(
+                text = "${nombresMeses[mes]} $anio",
+                fontSize = 20.sp
+            )
+
+            TextButton(
+                onClick = {
+                    if (mes == 11) {
+                        mes = 0
+                        anio++
+                    } else {
+                        mes++
+                    }
+
+                    diaSeleccionado = 1
+                }
+            ) {
+                Text("Siguiente")
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Row(modifier = Modifier.fillMaxWidth()) {
+
+            listOf("L", "M", "X", "J", "V", "S", "D")
+                .forEach { dia ->
+
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = dia,
+                            fontSize = 16.sp
+                        )
+                    }
+                }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(7),
+            modifier = Modifier.weight(1f),
+            userScrollEnabled = false
+        ) {
+
+            items(celdas) { dia ->
+
+                Box(
+                    modifier = Modifier
+                        .aspectRatio(1f)
+                        .padding(3.dp)
+                        .clickable(enabled = dia != 0) {
+                            diaSeleccionado = dia
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+
+                    if (dia != 0) {
+
+                        Surface(
+                            modifier = Modifier.fillMaxSize(),
+                            shape = MaterialTheme.shapes.medium,
+                            color = if (dia == diaSeleccionado) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.surface
+                            }
+                        ) {
+
+                            Box(
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = dia.toString(),
+                                    color = if (dia == diaSeleccionado) {
+                                        MaterialTheme.colorScheme.onPrimary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        HorizontalDivider()
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = "Día seleccionado: " +
+                    "$diaSeleccionado/${mes + 1}/$anio",
+            fontSize = 18.sp
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+            text = "No hay tareas para mostrar.",
+            fontSize = 14.sp
+        )
+    }
+}
