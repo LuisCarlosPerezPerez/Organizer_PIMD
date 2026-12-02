@@ -3,83 +3,66 @@ package com.example.organizer
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
+import androidx.lifecycle.ViewModelProvider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.organizer.ui.pantallas.HomeworkScreen
 import com.example.organizer.ui.pantallas.CalendarScreen
+import com.example.organizer.ui.pantallas.CreateTaskScreen
+import com.example.organizer.ui.pantallas.HomeScreen
+import com.example.organizer.viewmodel.OrganizerViewModel
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val viewModel =
+            ViewModelProvider(this)[OrganizerViewModel::class.java]
+
         setContent {
-            OrganizerApp()
-        }
-    }
-}
+            MaterialTheme {
+                Surface {
+                    val navController = rememberNavController()
 
-@Composable
-fun OrganizerApp() {
+                    NavHost(
+                        navController = navController,
+                        startDestination = "inicio"
+                    ) {
 
-    val navController = rememberNavController()
-
-    val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route
-
-    Scaffold(
-        bottomBar = {
-            NavigationBar {
-
-                NavigationBarItem(
-                    selected = currentRoute == "inicio",
-                    onClick = {
-                        navController.navigate("inicio") {
-                            popUpTo("inicio") {
-                                inclusive = false
-                            }
-                            launchSingleTop = true
+                        composable("inicio") {
+                            HomeScreen(
+                                viewModel = viewModel,
+                                onCreateTask = {
+                                    navController.navigate("crear")
+                                },
+                                onOpenCalendar = {
+                                    navController.navigate("calendario")
+                                }
+                            )
                         }
-                    },
-                    icon = { Text("⌂") },
-                    label = { Text("Inicio") }
-                )
 
-                NavigationBarItem(
-                    selected = currentRoute == "calendario",
-                    onClick = {
-                        navController.navigate("calendario") {
-                            launchSingleTop = true
+                        composable("crear") {
+                            CreateTaskScreen(
+                                viewModel = viewModel,
+                                onSave = {
+                                    if (viewModel.addTask()) {
+                                        navController.popBackStack()
+                                    }
+                                },
+                                onCancel = {
+                                    navController.popBackStack()
+                                }
+                            )
                         }
-                    },
-                    icon = { Text("▦") },
-                    label = { Text("Calendario") }
-                )
-            }
-        }
-    ) { padding ->
 
-        NavHost(
-            navController = navController,
-            startDestination = "inicio",
-            modifier = Modifier.padding(padding)
-        ) {
-
-            composable("inicio") {
-                HomeworkScreen()
-            }
-
-            composable("calendario") {
-                CalendarScreen()
+                        composable("calendario") {
+                            CalendarScreen()
+                        }
+                    }
+                }
             }
         }
     }
